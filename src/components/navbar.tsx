@@ -13,7 +13,7 @@ import { Skeleton } from "./ui/skeleton";
 function NavbarLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="border-b h-16 w-full flex items-center justify-center">
-      <nav className="flex items-center justify-between max-w-5xl w-full mx-auto px-2">
+      <nav className="flex items-center justify-between w-full mx-auto px-4">
         <Link href="/" className="font-bold">
           DevVault
         </Link>

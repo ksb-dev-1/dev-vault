@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
-import { CustomLink } from "@/components/custom-link";
+import Link from "next/link";
+
 import { Button } from "@/components/ui/button";
 import { getServerSession } from "@/lib/get-server-session";
 import { ROUTES } from "@/lib/navigation-paths";
@@ -24,9 +25,9 @@ async function DashboardLink() {
 
   return (
     <Button asChild>
-      <CustomLink href={ROUTES.DASHBOARD} className="mt-4">
+      <Link href={ROUTES.DASHBOARD} className="mt-4">
         Go to Dashboard
-      </CustomLink>
+      </Link>
     </Button>
   );
 }
