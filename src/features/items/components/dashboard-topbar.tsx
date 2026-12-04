@@ -1,10 +1,10 @@
-import { Plus, Search } from "lucide-react";
+import { Search } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 import { SidebarContent } from "./dashboard-sidebar";
 import { MobileSidebar } from "./mobile-sidebar";
+import { NewItemButton } from "./new-item-button";
 
 export function DashboardTopbar() {
   return (
@@ -27,11 +27,7 @@ export function DashboardTopbar() {
         />
       </div>
 
-      {/* Opens the create form in piece 6. */}
-      <Button className="ml-auto">
-        <Plus />
-        <span className="hidden sm:inline">New Item</span>
-      </Button>
+      <NewItemButton />
     </header>
   );
 }

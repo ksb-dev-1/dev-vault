@@ -1,7 +1,7 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { getItems } from "../queries";
-import { ItemCard } from "./item-card";
+import { ItemsView } from "./items-view";
 
 export async function ItemList() {
   const items = await getItems();
@@ -15,15 +15,8 @@ export async function ItemList() {
     );
   }
 
-  return (
-    <ul className="flex flex-col gap-3">
-      {items.map((item) => (
-        <li key={item.id}>
-          <ItemCard item={item} />
-        </li>
-      ))}
-    </ul>
-  );
+  // Server part ends here: the items go to the client component as a prop.
+  return <ItemsView items={items} />;
 }
 
 export function ItemListSkeleton() {

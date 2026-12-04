@@ -111,4 +111,10 @@ export const ITEM_LIMITS = {
   title: 100,
   description: 500,
   content: 50_000,
+  language: 50,
 } as const;
+
+// True for the 5 types the form can create and edit.
+export function isFreeItemType(type: AnyItemType): type is ItemType {
+  return (ITEM_TYPES as readonly string[]).includes(type);
+}
