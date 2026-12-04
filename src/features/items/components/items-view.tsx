@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import type { Item } from "../item-types";
+import { DeleteItemDialog } from "./delete-item-dialog";
 import { ItemCard } from "./item-card";
 import { ItemDrawer } from "./item-drawer";
 import { ItemFormDialog } from "./item-form-dialog";
@@ -15,6 +16,7 @@ export function ItemsView({ items }: { items: Item[] }) {
   const [selectedItem, setSelectedItem] = useState<Item | null>(null);
   const [open, setOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
   function openItem(item: Item) {
     setSelectedItem(item);
@@ -25,6 +27,11 @@ export function ItemsView({ items }: { items: Item[] }) {
   function editSelectedItem() {
     setOpen(false);
     setEditOpen(true);
+  }
+
+  function deleteSelectedItem() {
+    setOpen(false);
+    setDeleteOpen(true);
   }
 
   return (
@@ -48,11 +55,17 @@ export function ItemsView({ items }: { items: Item[] }) {
         open={open}
         onOpenChange={setOpen}
         onEdit={editSelectedItem}
+        onDelete={deleteSelectedItem}
       />
       <ItemFormDialog
         item={selectedItem}
         open={editOpen}
         onOpenChange={setEditOpen}
+      />
+      <DeleteItemDialog
+        item={selectedItem}
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
       />
     </>
   );

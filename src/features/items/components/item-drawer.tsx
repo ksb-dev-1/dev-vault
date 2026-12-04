@@ -21,21 +21,36 @@ type ItemDrawerProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onEdit: () => void;
+  onDelete: () => void;
 };
 
 // The side panel showing one item. It doesn't decide when to open:
 // the parent (ItemsView) controls that through `open` and `onOpenChange`.
-export function ItemDrawer({ item, open, onOpenChange, onEdit }: ItemDrawerProps) {
+export function ItemDrawer({
+  item,
+  open,
+  onOpenChange,
+  onEdit,
+  onDelete,
+}: ItemDrawerProps) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="w-full gap-0 overflow-y-auto sm:max-w-xl">
-        {item && <ItemDetails item={item} onEdit={onEdit} />}
+        {item && <ItemDetails item={item} onEdit={onEdit} onDelete={onDelete} />}
       </SheetContent>
     </Sheet>
   );
 }
 
-function ItemDetails({ item, onEdit }: { item: Item; onEdit: () => void }) {
+function ItemDetails({
+  item,
+  onEdit,
+  onDelete,
+}: {
+  item: Item;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
   const { icon: Icon, colorClass, label } = ITEM_TYPE_CONFIG[item.type];
   const isCode = item.type === "snippet" || item.type === "command";
 
@@ -55,13 +70,17 @@ function ItemDetails({ item, onEdit }: { item: Item; onEdit: () => void }) {
           </div>
         </div>
 
-        {/* Delete is wired up in piece 7. */}
         <div className="mt-3 flex gap-2">
           <Button variant="outline" size="sm" onClick={onEdit}>
             <Pencil />
             Edit
           </Button>
-          <Button variant="outline" size="sm" className="text-destructive">
+          <Button
+            variant="outline"
+            size="sm"
+            className="text-destructive"
+            onClick={onDelete}
+          >
             <Trash2 />
             Delete
           </Button>
