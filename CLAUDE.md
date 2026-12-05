@@ -23,7 +23,8 @@ The developer is learning and must be able to explain every line in an interview
 
 - `npm run dev` start the app
 - `npm run db:generate` create a migration from schema changes
-- `npm run db:migrate` apply migrations (never use `drizzle-kit push`)
+- `npm run db:migrate` apply migrations to the dev database (never use `drizzle-kit push`)
+- `npm run db:migrate:test` apply the same migrations to the test database (`.env.test`). Run it after every `db:migrate`
 - `npm run test` run tests
 
 ## Where things live
@@ -33,8 +34,9 @@ The developer is learning and must be able to explain every line in an interview
 - `src/lib/plans.ts` `PLAN_LIMITS`: the only place plan limits are defined
 - `src/lib/get-server-session.ts` current session on the server; `requireUser()` wraps it and throws if logged out
 - `src/features/<feature>/` one folder per feature (items, collections, tags, billing, ...):
-  - `actions.ts` server actions (mutations)
-  - `queries.ts` reads
+  - `data.ts` database logic. Functions take `userId` as an argument and are what the tests call. Never import it from client code or call it with an ID that did not come from `requireUser()`
+  - `actions.ts` server actions (mutations): `requireUser()`, Zod-validate, call `data.ts`, then `updateTag`
+  - `queries.ts` reads: `requireUser()`, then call `data.ts`
   - `schemas.ts` Zod schemas
   - `components/` UI for that feature
   - `*.test.ts` tests for that feature
