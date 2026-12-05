@@ -29,7 +29,8 @@ The developer is learning and must be able to explain every line in an interview
 - `src/db/schema.ts` all tables and relations
 - `src/db/index.ts` the `db` client (schema is passed in, so `db.query` works)
 - `src/lib/plans.ts` `PLAN_LIMITS`: the only place plan limits are defined
-- `src/lib/get-server-session.ts` current session on the server; `requireUser()` wraps it and throws if logged out
+- `src/lib/get-server-session.ts` `getServerSession()`: the current session on the server (or null)
+- `src/lib/require-user.ts` `requireUser()`: returns the logged-in user, or redirects to sign-in if logged out
 - Every folder below is split by feature (`auth`, `items`, `collections`, `tags`, `billing`, ...):
   - `src/components/<feature>/` UI. `src/components/dashboard/` holds the dashboard layout pieces (sidebar, top bar)
   - `src/actions/<feature>/<action-name>.ts` one server action per file (create, edit, delete). Each one does everything in order: `"use server"`, `requireUser()`, Zod-validate, database work, then `updateTag`. Only export the action itself

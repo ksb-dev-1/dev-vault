@@ -1,27 +1,79 @@
-// NOT a server action yet: nothing calls this file.
-// Next piece: add "use server", requireUser() and Zod here, so this becomes
-// the createItem action that the New Item form calls.
+"use server";
+
 import { count, eq } from "drizzle-orm";
 
 import { db } from "@/db";
-import { item, user } from "@/db/schema";
+import { item, user as userTable } from "@/db/schema";
 import { getUserPlan } from "@/lib/get-user-plan";
-import { ITEM_TYPE_CONFIG, type Item } from "@/lib/items/item-types";
+import { ITEM_TYPE_CONFIG } from "@/lib/items/item-types";
 import { PLAN_LIMITS } from "@/lib/plans";
-import type { ItemFormValues } from "@/validation/items/item-validation";
+import { requireUser } from "@/lib/require-user";
+import {
+  type ItemFormValues,
+  itemFormSchema,
+} from "@/validation/items/item-validation";
 
-// Thrown when a Free user tries to create more items than their plan allows.
-export class LimitReachedError extends Error {
-  constructor(message = "You've reached the item limit for the Free plan.") {
-    super(message);
-    this.name = "LimitReachedError";
+// What the form gets back: success, or a message to show.
+type CreateItemResult = { ok: true } | { ok: false; error: string };
+
+// Called by the New Item form. Runs on the server only.
+export async function createItem(
+  values: ItemFormValues,
+): Promise<CreateItemResult> {
+  // 1. Who is asking? (logged out → redirected to sign-in)
+  const user = await requireUser();
+
+  // 2. Check the input again. The form already checked it, but anyone can
+  //    send anything to this action, skipping the form (rule 3).
+  const parsed = itemFormSchema.safeParse(values);
+  if (!parsed.success) {
+    return { ok: false, error: "Please check the form and try again." };
   }
+
+  // 3. How many items may this user have? (Infinity for Pro)
+  const plan = await getUserPlan(user.id);
+  const limit = PLAN_LIMITS[plan].items;
+
+  // 4. Count and insert in one transaction, so the limit can't be passed.
+  const created = await db.transaction(async (tx) => {
+    // Lock this user's row until the transaction ends. If two requests try to
+    // create at the same moment, the second one waits here, so they can't
+    // both pass the count check and go over the limit together.
+    await tx
+      .select({ id: userTable.id })
+      .from(userTable)
+      .where(eq(userTable.id, user.id))
+      .for("update");
+
+    const [{ total }] = await tx
+      .select({ total: count() })
+      .from(item)
+      .where(eq(item.userId, user.id));
+
+    if (total >= limit) {
+      return false; // nothing was written, so there's nothing to undo
+    }
+
+    await tx
+      .insert(item)
+      .values({ userId: user.id, ...toItemColumns(parsed.data) });
+
+    return true;
+  });
+
+  // 5. Tell the form what happened. Returned, not thrown: in production
+  //    Next.js hides the message of a thrown error.
+  if (!created) {
+    return {
+      ok: false,
+      error: `You've reached the ${limit}-item limit on the Free plan.`,
+    };
+  }
+
+  return { ok: true };
 }
 
-// "" → null, so empty fields are stored as "no value".
-function emptyToNull(value: string): string | null {
-  return value.trim() === "" ? null : value;
-}
+// --- Helpers (not exported, so they are not actions) ---
 
 // Turns validated form values into the columns to save.
 // Fields the type doesn't use are saved as null, even if they were filled in.
@@ -38,38 +90,7 @@ function toItemColumns(input: ItemFormValues) {
   };
 }
 
-// Creates an item for this user, if their plan allows one more (rule 6).
-export async function createItemForUser(
-  userId: string,
-  input: ItemFormValues,
-): Promise<Item> {
-  const plan = await getUserPlan(userId);
-  const limit = PLAN_LIMITS[plan].items; // Infinity for Pro
-
-  return db.transaction(async (tx) => {
-    // Lock this user's row until the transaction ends. If two requests try to
-    // create at the same moment, the second one waits here, so they can't
-    // both pass the count check and go over the limit together.
-    await tx
-      .select({ id: user.id })
-      .from(user)
-      .where(eq(user.id, userId))
-      .for("update");
-
-    const [{ total }] = await tx
-      .select({ total: count() })
-      .from(item)
-      .where(eq(item.userId, userId));
-
-    if (total >= limit) {
-      throw new LimitReachedError();
-    }
-
-    const [created] = await tx
-      .insert(item)
-      .values({ userId, ...toItemColumns(input) })
-      .returning();
-
-    return created;
-  });
+// "" → null, so empty fields are stored as "no value".
+function emptyToNull(value: string): string | null {
+  return value.trim() === "" ? null : value;
 }

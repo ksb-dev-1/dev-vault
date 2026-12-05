@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
+import { createItem } from "@/actions/items/create-item";
 import { ActionButton } from "@/components/action-button";
 import { Button } from "@/components/ui/button";
 import {
@@ -112,11 +113,32 @@ function ItemForm({
   const isCode = type === "snippet" || type === "command";
 
   async function onSubmit(values: ItemFormValues) {
-    // Step 2a: nothing is saved yet. In step 2b, `values` go to a server action.
-    toast.info("Not saved yet: saving comes in step 2b", {
-      description: values.title,
-    });
-    onDone();
+    // Editing is saved in a later piece. For now only "New item" saves.
+    if (isEdit) {
+      toast.info("Not saved yet: editing comes in a later piece", {
+        description: values.title,
+      });
+      onDone();
+      return;
+    }
+
+    try {
+      // Looks like a normal function call, but it runs on the server:
+      // Next.js sends `values` there and brings the result back.
+      const result = await createItem(values);
+
+      if (!result.ok) {
+        // Keep the dialog open, so nothing the user typed is lost.
+        toast.error(result.error);
+        return;
+      }
+
+      toast.success("Item saved", { description: values.title });
+      onDone();
+    } catch {
+      // The request itself failed (e.g. no internet, or the server crashed).
+      toast.error("Something went wrong. Please try again.");
+    }
   }
 
   return (
