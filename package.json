@@ -14,7 +14,8 @@
     "db:studio": "drizzle-kit studio",
     "auth:generate": "auth generate",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:ui": "vitest --ui --open"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.2",
@@ -47,6 +48,7 @@
     "@types/nprogress": "^0.2.3",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitest/ui": "^5.1.2",
     "babel-plugin-react-compiler": "1.0.0",
     "drizzle-kit": "^0.31.10",
     "eslint": "^9",
