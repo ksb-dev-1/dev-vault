@@ -30,15 +30,17 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { cn } from "@/lib/utils";
-
 import {
   ITEM_TYPES,
   ITEM_TYPE_CONFIG,
   type Item,
   isFreeItemType,
-} from "../item-types";
-import { type ItemFormValues, itemFormSchema } from "../schemas";
+} from "@/lib/items/item-types";
+import { cn } from "@/lib/utils";
+import {
+  type ItemFormValues,
+  itemFormSchema,
+} from "@/validation/items/item-validation";
 
 type ItemFormDialogProps = {
   open: boolean;
@@ -48,7 +50,11 @@ type ItemFormDialogProps = {
 };
 
 // One dialog for both "New item" and "Edit item".
-export function ItemFormDialog({ open, onOpenChange, item }: ItemFormDialogProps) {
+export function ItemFormDialog({
+  open,
+  onOpenChange,
+  item,
+}: ItemFormDialogProps) {
   const isEdit = Boolean(item);
 
   return (
@@ -86,7 +92,13 @@ function toFormValues(item?: Item | null): ItemFormValues {
   };
 }
 
-function ItemForm({ item, onDone }: { item?: Item | null; onDone: () => void }) {
+function ItemForm({
+  item,
+  onDone,
+}: {
+  item?: Item | null;
+  onDone: () => void;
+}) {
   const isEdit = Boolean(item);
 
   const form = useForm<ItemFormValues>({
@@ -131,7 +143,11 @@ function ItemForm({ item, onDone }: { item?: Item | null; onDone: () => void }) 
                 </SelectTrigger>
                 <SelectContent>
                   {ITEM_TYPES.map((t) => {
-                    const { label, icon: Icon, colorClass } = ITEM_TYPE_CONFIG[t];
+                    const {
+                      label,
+                      icon: Icon,
+                      colorClass,
+                    } = ITEM_TYPE_CONFIG[t];
                     return (
                       <SelectItem key={t} value={t}>
                         <Icon className={colorClass} aria-hidden />
@@ -202,7 +218,9 @@ function ItemForm({ item, onDone }: { item?: Item | null; onDone: () => void }) 
                   placeholder="https://..."
                   autoComplete="off"
                 />
-                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
               </Field>
             )}
           />
@@ -248,10 +266,14 @@ function ItemForm({ item, onDone }: { item?: Item | null; onDone: () => void }) 
                   {...field}
                   id={field.name}
                   aria-invalid={fieldState.invalid}
-                  placeholder={type === "command" ? "e.g. bash" : "e.g. typescript"}
+                  placeholder={
+                    type === "command" ? "e.g. bash" : "e.g. typescript"
+                  }
                   autoComplete="off"
                 />
-                {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
               </Field>
             )}
           />

@@ -1,9 +1,11 @@
-import { DashboardSidebar } from "@/features/items/components/dashboard-sidebar";
-import { DashboardTopbar } from "@/features/items/components/dashboard-topbar";
+import { DashboardSidebar } from "@/components/dashboard/dashboard-sidebar";
+import { DashboardTopbar } from "@/components/dashboard/dashboard-topbar";
 
 // Wraps every page under /dashboard. A layout stays mounted when you move
 // between those pages, so the sidebar and top bar don't re-render.
-export default function DashboardLayout({ children }: LayoutProps<"/dashboard">) {
+export default function DashboardLayout({
+  children,
+}: LayoutProps<"/dashboard">) {
   return (
     // 4rem = the height of the site navbar above (h-16)
     <div className="flex min-h-[calc(100svh-4rem)]">

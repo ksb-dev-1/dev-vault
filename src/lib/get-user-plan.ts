@@ -1,5 +1,5 @@
-// Database logic for plans and subscriptions ("cashier" functions: they trust
-// the userId they are given, so only call them with an id from requireUser()).
+// Reads the user's plan from the database. It trusts the userId it is given,
+// so only call it on the server with an id that came from requireUser().
 import { eq } from "drizzle-orm";
 
 import { db } from "@/db";

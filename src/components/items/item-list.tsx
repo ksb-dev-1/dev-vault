@@ -1,6 +1,6 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { getItems } from "@/lib/items/get-items";
 
-import { getItems } from "../queries";
 import { ItemsView } from "./items-view";
 
 export async function ItemList() {

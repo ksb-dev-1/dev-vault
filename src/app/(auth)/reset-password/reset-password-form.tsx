@@ -20,7 +20,10 @@ import {
 import { FieldGroup } from "@/components/ui/field";
 import { authClient } from "@/lib/auth-client";
 import { ROUTES } from "@/lib/navigation-paths";
-import { ResetPasswordValues, resetPasswordSchema } from "@/lib/validation";
+import {
+  ResetPasswordValues,
+  resetPasswordSchema,
+} from "@/validation/auth/auth-validation";
 
 export function ResetPasswordForm({ token }: { token: string }) {
   const [successMessage, setSuccessMessage] = useState<string | null>(null);

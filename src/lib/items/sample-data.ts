@@ -4,7 +4,9 @@ import type { Item } from "./item-types";
 
 // Fills in every column the UI doesn't care about yet,
 // so each sample below only lists the fields that matter.
-function sample(fields: Partial<Item> & Pick<Item, "id" | "type" | "title">): Item {
+function sample(
+  fields: Partial<Item> & Pick<Item, "id" | "type" | "title">,
+): Item {
   return {
     userId: "sample-user",
     description: null,

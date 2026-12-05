@@ -29,7 +29,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 import { ROUTES } from "@/lib/navigation-paths";
-import { SignUpValues, signUpSchema } from "@/lib/validation";
+import { SignUpValues, signUpSchema } from "@/validation/auth/auth-validation";
 
 // ========================================
 // Sign-up form component

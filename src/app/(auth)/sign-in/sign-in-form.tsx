@@ -34,7 +34,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 import { ROUTES } from "@/lib/navigation-paths";
-import { SignInValues, signInSchema } from "@/lib/validation";
+import { SignInValues, signInSchema } from "@/validation/auth/auth-validation";
 
 export function SignInForm() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);

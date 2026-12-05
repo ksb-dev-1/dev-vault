@@ -22,7 +22,10 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 import { ROUTES } from "@/lib/navigation-paths";
-import { ForgotPasswordValues, forgotPasswordSchema } from "@/lib/validation";
+import {
+  ForgotPasswordValues,
+  forgotPasswordSchema,
+} from "@/validation/auth/auth-validation";
 
 export function ForgotPasswordForm() {
   const [successMessage, setSuccessMessage] = useState<string | null>(null);

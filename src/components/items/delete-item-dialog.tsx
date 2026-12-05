@@ -12,8 +12,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-
-import type { Item } from "../item-types";
+import type { Item } from "@/lib/items/item-types";
 
 type DeleteItemDialogProps = {
   item: Item | null;
@@ -23,7 +22,11 @@ type DeleteItemDialogProps = {
 
 // An alert dialog, not a normal dialog: clicking outside does not close it,
 // so the user has to choose Cancel or Delete on purpose.
-export function DeleteItemDialog({ item, open, onOpenChange }: DeleteItemDialogProps) {
+export function DeleteItemDialog({
+  item,
+  open,
+  onOpenChange,
+}: DeleteItemDialogProps) {
   function handleDelete() {
     // Step 2a: nothing is deleted yet. In step 2b this calls a server action.
     toast.info("Not deleted yet: deleting comes in step 2b", {

@@ -1,9 +1,13 @@
 import { z } from "zod";
 
-import { ITEM_LIMITS, ITEM_TYPES, ITEM_TYPE_CONFIG } from "./item-types";
+import {
+  ITEM_LIMITS,
+  ITEM_TYPES,
+  ITEM_TYPE_CONFIG,
+} from "@/lib/items/item-types";
 
-// Validates the create/edit form. Used in the browser now (instant errors)
-// and on the server in step 2b (rule 3: never trust the browser).
+// Validates the create/edit form. Used in the browser (instant errors)
+// and again on the server inside the actions (rule 3: never trust the browser).
 export const itemFormSchema = z
   .object({
     type: z.enum(ITEM_TYPES),
@@ -11,7 +15,10 @@ export const itemFormSchema = z
       .string()
       .trim()
       .min(1, "Title is required")
-      .max(ITEM_LIMITS.title, `Title must be at most ${ITEM_LIMITS.title} characters`),
+      .max(
+        ITEM_LIMITS.title,
+        `Title must be at most ${ITEM_LIMITS.title} characters`,
+      ),
     description: z
       .string()
       .trim()
@@ -21,7 +28,10 @@ export const itemFormSchema = z
       ),
     content: z
       .string()
-      .max(ITEM_LIMITS.content, `Content must be at most ${ITEM_LIMITS.content} characters`),
+      .max(
+        ITEM_LIMITS.content,
+        `Content must be at most ${ITEM_LIMITS.content} characters`,
+      ),
     language: z
       .string()
       .trim()
@@ -46,7 +56,11 @@ export const itemFormSchema = z
 
     if (fields.url) {
       if (data.url === "") {
-        ctx.addIssue({ code: "custom", path: ["url"], message: "URL is required" });
+        ctx.addIssue({
+          code: "custom",
+          path: ["url"],
+          message: "URL is required",
+        });
       } else if (!z.httpUrl().safeParse(data.url).success) {
         ctx.addIssue({
           code: "custom",

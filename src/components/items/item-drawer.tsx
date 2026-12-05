@@ -12,9 +12,8 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { formatDate } from "@/lib/format-date";
+import { ITEM_TYPE_CONFIG, type Item } from "@/lib/items/item-types";
 import { cn } from "@/lib/utils";
-
-import { ITEM_TYPE_CONFIG, type Item } from "../item-types";
 
 type ItemDrawerProps = {
   item: Item | null;
@@ -36,7 +35,9 @@ export function ItemDrawer({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="w-full gap-0 overflow-y-auto sm:max-w-xl">
-        {item && <ItemDetails item={item} onEdit={onEdit} onDelete={onDelete} />}
+        {item && (
+          <ItemDetails item={item} onEdit={onEdit} onDelete={onDelete} />
+        )}
       </SheetContent>
     </Sheet>
   );
@@ -62,10 +63,14 @@ function ItemDetails({
             <Icon className={cn("size-5", colorClass)} aria-hidden />
           </div>
           <div className="min-w-0">
-            <SheetTitle className="text-lg break-words">{item.title}</SheetTitle>
+            <SheetTitle className="text-lg break-words">
+              {item.title}
+            </SheetTitle>
             <div className="mt-1 flex flex-wrap gap-1.5">
               <Badge variant="secondary">{label}</Badge>
-              {item.language && <Badge variant="outline">{item.language}</Badge>}
+              {item.language && (
+                <Badge variant="outline">{item.language}</Badge>
+              )}
             </div>
           </div>
         </div>

@@ -1,9 +1,6 @@
 import { Suspense } from "react";
 
-import {
-  ItemList,
-  ItemListSkeleton,
-} from "@/features/items/components/item-list";
+import { ItemList, ItemListSkeleton } from "@/components/items/item-list";
 
 export default function DashboardPage() {
   return (

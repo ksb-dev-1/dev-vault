@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 
-import type { Item } from "../item-types";
+import type { Item } from "@/lib/items/item-types";
+
 import { DeleteItemDialog } from "./delete-item-dialog";
 import { ItemCard } from "./item-card";
 import { ItemDrawer } from "./item-drawer";

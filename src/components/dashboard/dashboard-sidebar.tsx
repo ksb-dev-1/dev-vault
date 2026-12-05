@@ -1,10 +1,9 @@
 import { Suspense } from "react";
 
 import { Skeleton } from "@/components/ui/skeleton";
+import { getItems } from "@/lib/items/get-items";
+import { ITEM_TYPES, ITEM_TYPE_CONFIG } from "@/lib/items/item-types";
 import { cn } from "@/lib/utils";
-
-import { ITEM_TYPES, ITEM_TYPE_CONFIG } from "../item-types";
-import { getItems } from "../queries";
 
 // The sidebar on desktop. Hidden on small screens, where the same
 // <SidebarContent /> opens from the menu button in the top bar.

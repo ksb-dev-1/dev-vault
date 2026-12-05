@@ -1,13 +1,16 @@
 import { formatDate } from "@/lib/format-date";
+import { ITEM_TYPE_CONFIG, type Item } from "@/lib/items/item-types";
 import { cn } from "@/lib/utils";
-
-import { ITEM_TYPE_CONFIG, type Item } from "../item-types";
 
 // One item in the list. No "use client": it only displays data,
 // so it can render on the server (and inside a client component later).
 export function ItemCard({ item }: { item: Item }) {
-  const { icon: Icon, colorClass, borderClass, label } =
-    ITEM_TYPE_CONFIG[item.type];
+  const {
+    icon: Icon,
+    colorClass,
+    borderClass,
+    label,
+  } = ITEM_TYPE_CONFIG[item.type];
 
   return (
     <article

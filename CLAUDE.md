@@ -30,13 +30,13 @@ The developer is learning and must be able to explain every line in an interview
 - `src/db/index.ts` the `db` client (schema is passed in, so `db.query` works)
 - `src/lib/plans.ts` `PLAN_LIMITS`: the only place plan limits are defined
 - `src/lib/get-server-session.ts` current session on the server; `requireUser()` wraps it and throws if logged out
-- `src/features/<feature>/` one folder per feature (items, collections, tags, billing, ...):
-  - `data.ts` database logic. Functions take `userId` as an argument. Never import it from client code or call it with an ID that did not come from `requireUser()`
-  - `actions.ts` server actions (mutations): `requireUser()`, Zod-validate, call `data.ts`, then `updateTag`
-  - `queries.ts` reads: `requireUser()`, then call `data.ts`
-  - `schemas.ts` Zod schemas
-  - `components/` UI for that feature
-- `src/app/` pages and routes only; keep them thin and call into `src/features/`
+- Every folder below is split by feature (`auth`, `items`, `collections`, `tags`, `billing`, ...):
+  - `src/components/<feature>/` UI. `src/components/dashboard/` holds the dashboard layout pieces (sidebar, top bar)
+  - `src/actions/<feature>/<action-name>.ts` one server action per file (create, edit, delete). Each one does everything in order: `"use server"`, `requireUser()`, Zod-validate, database work, then `updateTag`. Only export the action itself
+  - `src/validation/<feature>/<feature>-validation.ts` Zod schemas, shared by the form (browser) and the action (server)
+  - `src/lib/<feature>/` reads for pages (e.g. `get-items.ts`: `requireUser()`, then query) and feature config (e.g. `item-types.ts`). Reads are not server actions
+- `src/lib/get-user-plan.ts` "free" or "pro" for a user. It trusts the `userId` it gets, so only call it on the server with an ID from `requireUser()`
+- `src/app/` pages and routes only; keep them thin and call into the folders above
 - `drizzle/` generated migrations (commit them)
 
 ## Database model

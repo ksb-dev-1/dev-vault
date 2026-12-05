@@ -1,15 +1,14 @@
-// The "cashier" functions: database logic for items.
-// They take `userId` as an argument and trust it, so they must only be called
-// from actions.ts / queries.ts with an id that came from requireUser().
+// NOT a server action yet: nothing calls this file.
+// Next piece: add "use server", requireUser() and Zod here, so this becomes
+// the createItem action that the New Item form calls.
 import { count, eq } from "drizzle-orm";
 
 import { db } from "@/db";
 import { item, user } from "@/db/schema";
-import { getUserPlan } from "@/features/billing/data";
+import { getUserPlan } from "@/lib/get-user-plan";
+import { ITEM_TYPE_CONFIG, type Item } from "@/lib/items/item-types";
 import { PLAN_LIMITS } from "@/lib/plans";
-
-import { ITEM_TYPE_CONFIG, type Item } from "./item-types";
-import type { ItemFormValues } from "./schemas";
+import type { ItemFormValues } from "@/validation/items/item-validation";
 
 // Thrown when a Free user tries to create more items than their plan allows.
 export class LimitReachedError extends Error {

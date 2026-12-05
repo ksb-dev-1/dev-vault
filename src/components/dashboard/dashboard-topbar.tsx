@@ -1,10 +1,10 @@
 import { Search } from "lucide-react";
 
+import { NewItemButton } from "@/components/items/new-item-button";
 import { Input } from "@/components/ui/input";
 
 import { SidebarContent } from "./dashboard-sidebar";
 import { MobileSidebar } from "./mobile-sidebar";
-import { NewItemButton } from "./new-item-button";
 
 export function DashboardTopbar() {
   return (
