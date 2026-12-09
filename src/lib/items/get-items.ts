@@ -1,12 +1,34 @@
-import type { Item } from "./item-types";
-import { SAMPLE_ITEMS } from "./sample-data";
+import { cacheTag } from "next/cache";
 
-// TEMPORARY (step 2a): returns the sample items.
-// In step 2b/2c the inside becomes a real database query for the logged-in user.
-// Pages and components call getItems() the same way, so they won't change.
+import { desc, eq } from "drizzle-orm";
+
+import { db } from "@/db";
+import { item } from "@/db/schema";
+import { requireUser } from "@/lib/require-user";
+
+import type { Item } from "./item-types";
+
+// The logged-in user's items, newest first.
+// Used by the dashboard list and the sidebar counts.
 export async function getItems(): Promise<Item[]> {
-  // Newest first. The real query will do this with ORDER BY in the database.
-  return [...SAMPLE_ITEMS].sort(
-    (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
-  );
+  // Reads the login cookie. This can't happen inside a "use cache" function,
+  // so we do it here and pass only the id down.
+  const user = await requireUser();
+
+  return getItemsForUser(user.id);
+}
+
+// Not exported: it trusts the userId it's given, so only getItems() calls it.
+// "use cache" keeps one saved copy per userId, so each user gets their own
+// list and never sees someone else's. createItem (and later edit/delete)
+// calls updateTag with the same tag to throw this copy away when items change.
+async function getItemsForUser(userId: string): Promise<Item[]> {
+  "use cache";
+  cacheTag(`items:${userId}`);
+
+  return db
+    .select()
+    .from(item)
+    .where(eq(item.userId, userId)) // only this user's items (rule 4)
+    .orderBy(desc(item.createdAt));
 }

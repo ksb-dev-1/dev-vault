@@ -1,5 +1,7 @@
 "use server";
 
+import { updateTag } from "next/cache";
+
 import { count, eq } from "drizzle-orm";
 
 import { db } from "@/db";
@@ -69,6 +71,10 @@ export async function createItem(
       error: `You've reached the ${limit}-item limit on the Free plan.`,
     };
   }
+
+  // 6. This user's items changed: throw away the cached list (see get-items.ts),
+  //    so the dashboard shows the new item right away.
+  updateTag(`items:${user.id}`);
 
   return { ok: true };
 }
