@@ -1,6 +1,19 @@
 "use client";
 
-import { ExternalLink, Pencil, Trash2 } from "lucide-react";
+import { useState } from "react";
+
+import {
+  CalendarDays,
+  Check,
+  Copy,
+  ExternalLink,
+  type LucideIcon,
+  Pencil,
+  Pin,
+  Star,
+  Trash2,
+} from "lucide-react";
+import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -34,9 +47,19 @@ export function ItemDrawer({
 }: ItemDrawerProps) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full gap-0 overflow-y-auto sm:max-w-xl">
+      {/* Full width on phones, at most 576px (max-w-xl) on bigger screens.
+          Both need the same `data-[side=right]:` prefix as the Sheet's built-in
+          w-3/4 and max-w-sm, so cn() replaces those instead of keeping both. */}
+      <SheetContent className="gap-0 overflow-y-auto data-[side=right]:w-full data-[side=right]:sm:max-w-xl">
+        {/* key: a different item = a fresh ItemDetails, so state like
+            "Copied ✓" doesn't carry over from the previous item. */}
         {item && (
-          <ItemDetails item={item} onEdit={onEdit} onDelete={onDelete} />
+          <ItemDetails
+            key={item.id}
+            item={item}
+            onEdit={onEdit}
+            onDelete={onDelete}
+          />
         )}
       </SheetContent>
     </Sheet>
@@ -57,13 +80,13 @@ function ItemDetails({
 
   return (
     <>
-      <SheetHeader className="border-b">
+      <SheetHeader className="gap-4 border-b">
         <div className="flex items-start gap-3 pr-8">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-muted">
-            <Icon className={cn("size-5", colorClass)} aria-hidden />
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-muted">
+            <Icon className={cn("size-6", colorClass)} aria-hidden />
           </div>
           <div className="min-w-0">
-            <SheetTitle className="text-lg break-words">
+            <SheetTitle className="text-lg wrap-break-word">
               {item.title}
             </SheetTitle>
             <div className="mt-1 flex flex-wrap gap-1.5">
@@ -75,20 +98,46 @@ function ItemDetails({
           </div>
         </div>
 
-        <div className="mt-3 flex gap-2">
-          <Button variant="outline" size="sm" onClick={onEdit}>
-            <Pencil />
-            Edit
+        {/* One row of actions: quick actions on the left, Edit/Delete on the right */}
+        <div className="flex flex-wrap items-center gap-1">
+          {/* Saving favorites and pins comes in a later piece. For now the
+              icon shows the current state and a click explains that. */}
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-pressed={item.isFavorite}
+            className={cn(item.isFavorite && "text-yellow-500")}
+            onClick={() => toast.info("Favorites come in a later piece")}
+          >
+            <Star className={cn(item.isFavorite && "fill-current")} />
+            Favorite
           </Button>
           <Button
-            variant="outline"
+            variant="ghost"
             size="sm"
-            className="text-destructive"
-            onClick={onDelete}
+            aria-pressed={item.isPinned}
+            onClick={() => toast.info("Pins come in a later piece")}
           >
-            <Trash2 />
-            Delete
+            <Pin className={cn(item.isPinned && "fill-current")} />
+            Pin
           </Button>
+          <CopyButton text={getCopyText(item)} />
+
+          <div className="ml-auto flex items-center gap-1">
+            <Button variant="ghost" size="sm" onClick={onEdit}>
+              <Pencil />
+              Edit
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Delete item"
+              className="text-destructive hover:text-destructive"
+              onClick={onDelete}
+            >
+              <Trash2 />
+            </Button>
+          </div>
         </div>
       </SheetHeader>
 
@@ -129,29 +178,81 @@ function ItemDetails({
           </Section>
         )}
 
-        <Section title="Details">
-          <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 text-sm">
-            <dt className="text-muted-foreground">Created</dt>
-            <dd>{formatDate(item.createdAt)}</dd>
-            <dt className="text-muted-foreground">Updated</dt>
-            <dd>{formatDate(item.updatedAt)}</dd>
-          </dl>
-        </Section>
+        {/* A line between the item's own text and the info about it.
+            Tags and Collections will go below this line later. */}
+        <div className="border-t pt-6">
+          <Section title="Details" icon={CalendarDays}>
+            <dl className="flex flex-col gap-2 text-sm">
+              <div className="flex justify-between gap-4">
+                <dt className="text-muted-foreground">Created</dt>
+                <dd>{formatDate(item.createdAt, "long")}</dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-muted-foreground">Updated</dt>
+                <dd>{formatDate(item.updatedAt, "long")}</dd>
+              </div>
+            </dl>
+          </Section>
+        </div>
       </div>
     </>
   );
 }
 
+// What Copy copies: the URL for links, the file's address for files and
+// images, and the content for everything else.
+function getCopyText(item: Item): string | null {
+  if (item.type === "link") return item.url;
+  if (item.type === "file" || item.type === "image") return item.fileUrl;
+  return item.content;
+}
+
+// Copies `text` and shows a ✓ for 2 seconds.
+function CopyButton({ text }: { text: string | null }) {
+  const [copied, setCopied] = useState(false);
+
+  async function handleCopy() {
+    if (!text) {
+      toast.error("Nothing to copy");
+      return;
+    }
+
+    try {
+      // The browser's clipboard. It only exists in the browser, which is
+      // one reason this file is a client component.
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      toast.success("Copied to clipboard");
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // e.g. the browser blocked clipboard access
+      toast.error("Couldn't copy. Please try again.");
+    }
+  }
+
+  return (
+    <Button variant="ghost" size="sm" onClick={handleCopy}>
+      {copied ? <Check /> : <Copy />}
+      Copy
+    </Button>
+  );
+}
+
+// A titled block in the drawer. `icon` is optional: Details has one,
+// Description and Content don't (same as the design).
 function Section({
   title,
+  icon: Icon,
   children,
 }: {
   title: string;
+  icon?: LucideIcon;
   children: React.ReactNode;
 }) {
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+      <h3 className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
+        {Icon && <Icon className="size-4" aria-hidden />}
         {title}
       </h3>
       {children}
