@@ -72,3 +72,7 @@ export const itemFormSchema = z
   });
 
 export type ItemFormValues = z.infer<typeof itemFormSchema>;
+
+// Item IDs are UUIDs (see `item.id` in the schema). Used by the delete and
+// edit actions, which receive an ID from the browser.
+export const itemIdSchema = z.uuid();

@@ -1,7 +1,10 @@
 "use client";
 
+import { useState } from "react";
+
 import { toast } from "sonner";
 
+import { deleteItem } from "@/actions/items/delete-item";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -27,11 +30,35 @@ export function DeleteItemDialog({
   open,
   onOpenChange,
 }: DeleteItemDialogProps) {
-  function handleDelete() {
-    // Step 2a: nothing is deleted yet. In step 2b this calls a server action.
-    toast.info("Not deleted yet: deleting comes in step 2b", {
-      description: item?.title,
-    });
+  // True while the server is deleting: the buttons are disabled meanwhile,
+  // so Delete can't be clicked twice.
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  async function handleDelete(event: React.MouseEvent) {
+    // The Delete button closes the dialog by default. Stop that, so the
+    // dialog stays open (showing "Deleting…") until the server answers.
+    event.preventDefault();
+    if (!item) return;
+
+    setIsDeleting(true);
+    try {
+      // Runs on the server (see actions/items/delete-item.ts).
+      const result = await deleteItem(item.id);
+
+      if (!result.ok) {
+        toast.error(result.error);
+        return;
+      }
+
+      toast.success("Item deleted", { description: item.title });
+      onOpenChange(false);
+    } catch {
+      // The request itself failed (e.g. no internet, or the server crashed).
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      // Runs after success, error or crash alike.
+      setIsDeleting(false);
+    }
   }
 
   return (
@@ -47,9 +74,13 @@ export function DeleteItemDialog({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={handleDelete}>
-            Delete
+          <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+          <AlertDialogAction
+            variant="destructive"
+            disabled={isDeleting}
+            onClick={handleDelete}
+          >
+            {isDeleting ? "Deleting…" : "Delete"}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
