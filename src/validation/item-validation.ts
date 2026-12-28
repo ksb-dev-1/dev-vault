@@ -96,9 +96,8 @@ export const LANGUAGE_ITEM_TYPES: ItemType[] = [
   ItemType.command,
 ];
 
-// Checks the type, title, description, content and language the new item form
-// has today.
-// Other type-specific fields (url, ...) will move into this later.
+// Checks the type, title, description, content, language and url the new item
+// form has today.
 // Always check again on the server before saving: anyone can skip the form.
 export function createNewItemFormSchema(isPro: boolean) {
   return z
@@ -108,6 +107,8 @@ export function createNewItemFormSchema(isPro: boolean) {
       description: baseSchema.shape.description,
       content: contentSchema.shape.content.or(z.literal("")),
       language: languageSchema.shape.language,
+      // Empty for every type except links; checked in superRefine below.
+      url: z.string().trim(),
     })
     .superRefine((values, ctx) => {
       if (!isPro && PRO_ITEM_TYPES.includes(values.type)) {
@@ -132,6 +133,22 @@ export function createNewItemFormSchema(isPro: boolean) {
           path: ["language"],
           message: "Language is required",
         });
+      }
+
+      if (values.type === ItemType.link) {
+        if (!values.url) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["url"],
+            message: "URL is required",
+          });
+        } else if (!linkSchema.shape.url.safeParse(values.url).success) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["url"],
+            message: "Please enter a valid URL (http:// or https://)",
+          });
+        }
       }
     });
 }

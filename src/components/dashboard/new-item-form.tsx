@@ -16,7 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { ItemType } from "@/generated/prisma/enums";
+import { ItemType } from "@/generated/prisma/enums";
 import {
   CONTENT_ITEM_TYPES,
   LANGUAGE_ITEM_TYPES,
@@ -58,6 +58,7 @@ export function NewItemForm({ isPro, onSuccess }: NewItemFormProps) {
       description: "",
       content: "",
       language: "",
+      url: "",
     },
   });
 
@@ -114,6 +115,7 @@ export function NewItemForm({ isPro, onSuccess }: NewItemFormProps) {
                     description,
                     content: "",
                     language: "",
+                    url: "",
                   });
                 }}
                 name={field.name}
@@ -209,6 +211,29 @@ export function NewItemForm({ isPro, onSuccess }: NewItemFormProps) {
                   onChange={field.onChange}
                   onBlur={field.onBlur}
                   aria-invalid={fieldState.invalid}
+                />
+                {fieldState.invalid && (
+                  <FieldError errors={[fieldState.error]} />
+                )}
+              </Field>
+            )}
+          />
+        )}
+
+        {selectedType === ItemType.link && (
+          <Controller
+            name="url"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor={field.name}>URL</FieldLabel>
+                <Input
+                  {...field}
+                  id={field.name}
+                  type="url"
+                  aria-invalid={fieldState.invalid}
+                  placeholder="https://example.com"
+                  autoComplete="off"
                 />
                 {fieldState.invalid && (
                   <FieldError errors={[fieldState.error]} />
