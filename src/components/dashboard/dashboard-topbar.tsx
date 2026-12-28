@@ -1,3 +1,10 @@
+import { Suspense } from "react";
+
+import { Plus } from "lucide-react";
+
+import { getIsPro } from "@/lib/subscription";
+
+import { Button } from "../ui/button";
 import { MobileSidebar } from "./mobile-sidebar";
 import { NewCollectionDialog } from "./new-collection-dialog";
 import { NewItemDialog } from "./new-item-dialog";
@@ -15,9 +22,24 @@ export function DashboardTopbar() {
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
-        <NewItemDialog />
+        <Suspense
+          fallback={
+            <Button aria-label="New Item" disabled>
+              <Plus />
+              <span className="hidden md:inline">New Item</span>
+            </Button>
+          }
+        >
+          <NewItem />
+        </Suspense>
         <NewCollectionDialog />
       </div>
     </div>
   );
+}
+
+async function NewItem() {
+  const isPro = await getIsPro();
+
+  return <NewItemDialog isPro={isPro} />;
 }

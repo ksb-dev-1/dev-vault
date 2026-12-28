@@ -9,7 +9,11 @@ import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "../ui/button";
 import { NewItemForm } from "./new-item-form";
 
-export function NewItemDialog() {
+type NewItemDialogProps = {
+  isPro: boolean;
+};
+
+export function NewItemDialog({ isPro }: NewItemDialogProps) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -19,8 +23,8 @@ export function NewItemDialog() {
         <span className="hidden md:inline">New Item</span>
       </DialogTrigger>
 
-      <DialogContent className="sm:max-w-sm">
-        <NewItemForm onSuccess={() => setOpen(false)} />
+      <DialogContent className="sm:max-w-xl">
+        <NewItemForm isPro={isPro} onSuccess={() => setOpen(false)} />
       </DialogContent>
     </Dialog>
   );
