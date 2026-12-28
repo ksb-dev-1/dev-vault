@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Dashboard | DevNest",
+  title: "Dashboard | DevVault",
 };
 
 export default function DashboardPage() {

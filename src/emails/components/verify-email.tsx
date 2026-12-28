@@ -32,7 +32,7 @@ export default function VerifyEmail({ name, url }: VerifyEmailProps) {
             </Heading>
             <Text className="text-base text-gray-700">Hi {name},</Text>
             <Text className="text-base text-gray-700">
-              Thanks for signing up for DevNest. Confirm your email address to
+              Thanks for signing up for DevVault. Confirm your email address to
               activate your account. This link expires in 1 hour.
             </Text>
             <Section className="my-6 text-center">

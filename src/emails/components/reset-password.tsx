@@ -35,7 +35,7 @@ export default function ResetPasswordEmail({
             </Heading>
             <Text className="text-base text-gray-700">Hi {name},</Text>
             <Text className="text-base text-gray-700">
-              We received a request to reset the password for your DevNest
+              We received a request to reset the password for your DevVault
               account. Choose a new password using the button below. This link
               expires in 1 hour.
             </Text>

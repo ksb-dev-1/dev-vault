@@ -14,7 +14,7 @@ const fontFamily = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: "DevNest",
+  title: "DevVault",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

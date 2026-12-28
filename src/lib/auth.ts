@@ -23,7 +23,7 @@ const PASSWORD_FIELD_BY_PATH: Record<string, "password" | "newPassword"> = {
 // BETTER_AUTH_SECRET and BETTER_AUTH_URL are read from the environment
 // automatically, so they don't appear here.
 export const auth = betterAuth({
-  appName: "DevNest",
+  appName: "DevVault",
 
   database: prismaAdapter(prisma, {
     // Neon is Postgres. The models (User, Session, Account, Verification)
@@ -55,13 +55,13 @@ export const auth = betterAuth({
   },
 
   socialProviders: {
-    github: {
-      clientId: requireEnv("GITHUB_CLIENT_ID"),
-      clientSecret: requireEnv("GITHUB_CLIENT_SECRET"),
-    },
     google: {
       clientId: requireEnv("GOOGLE_CLIENT_ID"),
       clientSecret: requireEnv("GOOGLE_CLIENT_SECRET"),
+    },
+    github: {
+      clientId: requireEnv("GITHUB_CLIENT_ID"),
+      clientSecret: requireEnv("GITHUB_CLIENT_SECRET"),
     },
   },
 

@@ -9,7 +9,7 @@ export function Navbar() {
     <header className="h-(--navbar-height) border-b w-full">
       <nav className="h-full mx-auto flex items-center justify-between px-4">
         <Link href={ROUTES.HOME} className="font-semibold text-lg">
-          DevNest
+          DevVault
         </Link>
         <div className="flex items-center gap-3">
           <ModeToggle />

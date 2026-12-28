@@ -75,7 +75,7 @@ export function SidebarContent() {
   return (
     <>
       <div className="p-4 mb-4">
-        <p className="text-lg font-semibold">DevNest</p>
+        <p className="text-lg font-semibold">DevVault</p>
       </div>
 
       <nav className="flex flex-1 flex-col gap-1 overflow-y-auto px-4 text-sm space-y-2">
