@@ -16,6 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import type { ItemType } from "@/generated/prisma/enums";
 import {
   CONTENT_ITEM_TYPES,
   LANGUAGE_ITEM_TYPES,
@@ -102,7 +103,19 @@ export function NewItemForm({ isPro, onSuccess }: NewItemFormProps) {
               <FieldLabel htmlFor={field.name}>Type</FieldLabel>
               <Select
                 value={field.value}
-                onValueChange={field.onChange}
+                onValueChange={(value) => {
+                  // Keep what every type shares (title, description) and
+                  // clear the type-specific fields and their errors.
+                  const { title, description } = form.getValues();
+
+                  form.reset({
+                    type: value as ItemType,
+                    title,
+                    description,
+                    content: "",
+                    language: "",
+                  });
+                }}
                 name={field.name}
               >
                 <SelectTrigger
